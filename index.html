@@ -369,6 +369,24 @@
             background: var(--secondary-navy);
         }
 
+        .btn-delete-roll {
+            grid-column: 1 / -1;
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            margin-top: 0.1rem;
+        }
+
+        .btn-delete-roll:hover:not(:disabled) {
+            background: #dc2626;
+            color: var(--white);
+        }
+
+        .btn-delete-roll:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -721,6 +739,10 @@
                 staffEmailText.textContent = "";
                 closeUploadModal();
             }
+
+            if (rollsData.length > 0) {
+                filterRolls();
+            }
         }
 
         async function initAuth() {
@@ -780,6 +802,66 @@
             await supabaseClient.auth.signOut();
         }
 
+        function extractStoragePath(fileUrlOrPath) {
+            if (!fileUrlOrPath) return null;
+            if (!fileUrlOrPath.startsWith("http")) return fileUrlOrPath;
+            const marker = "/object/public/court-rolls/";
+            const idx = fileUrlOrPath.indexOf(marker);
+            if (idx === -1) return null;
+            return decodeURIComponent(fileUrlOrPath.slice(idx + marker.length));
+        }
+
+        async function deleteRoll(rollId, fileUrlOrPath, btnElement) {
+            if (!supabaseClient) {
+                alert("يرجى أولاً ضبط بيانات Supabase في الكود.");
+                return;
+            }
+
+            if (!currentUser) {
+                alert("يجب تسجيل الدخول أولاً لحذف ملفات الرول.");
+                openLoginModal();
+                return;
+            }
+
+            const confirmed = confirm("هل أنت متأكد من حذف هذا الرول نهائياً؟ لا يمكن التراجع عن هذا الإجراء.");
+            if (!confirmed) return;
+
+            const originalHtml = btnElement ? btnElement.innerHTML : "";
+            if (btnElement) {
+                btnElement.disabled = true;
+                btnElement.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الحذف...';
+            }
+
+            try {
+                const storagePath = extractStoragePath(fileUrlOrPath);
+                if (storagePath) {
+                    const { error: storageError } = await supabaseClient.storage
+                        .from("court-rolls")
+                        .remove([storagePath]);
+
+                    if (storageError) {
+                        console.warn("تعذر حذف الملف من التخزين أو غير موجود:", storageError.message);
+                    }
+                }
+
+                const { error: dbError } = await supabaseClient
+                    .from("rolls")
+                    .delete()
+                    .eq("id", rollId);
+
+                if (dbError) throw dbError;
+
+                await loadRollsFromCloud();
+                alert("تم حذف الرول بنجاح.");
+            } catch (err) {
+                alert("حدث خطأ أثناء الحذف: " + (err.message || err));
+                if (btnElement) {
+                    btnElement.disabled = false;
+                    btnElement.innerHTML = originalHtml;
+                }
+            }
+        }
+
         async function loadRollsFromCloud() {
             if (!supabaseClient) {
                 renderRolls([]);
@@ -810,6 +892,15 @@
             renderRolls(rollsData);
         }
 
+        function escapeAttr(val) {
+            return String(val ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
+
         function renderRolls(data) {
             const grid = document.getElementById("rollsGrid");
             const countBadge = document.getElementById("rollsCount");
@@ -827,29 +918,56 @@
             data.forEach(roll => {
                 const card = document.createElement("div");
                 card.className = "roll-card";
+
+                const deleteButtonHtml = currentUser
+                    ? `<button type="button" class="btn-action btn-delete-roll" data-id="${escapeAttr(roll.id)}" data-file="${escapeAttr(roll.fileUrl || roll.fileName || "")}" onclick="handleDeleteClick(this)">
+                           <i class="fa-solid fa-trash-can"></i> حذف الرول
+                       </button>`
+                    : "";
+
                 card.innerHTML = `
                     <div>
                         <div class="card-top">
-                            <span class="circuit-tag">${roll.circuit}</span>
+                            <span class="circuit-tag">${escapeAttr(roll.circuit)}</span>
                             <span class="pdf-badge"><i class="fa-solid fa-file-pdf"></i> PDF</span>
                         </div>
-                        <h4 class="roll-title">${roll.title}</h4>
+                        <h4 class="roll-title">${escapeAttr(roll.title)}</h4>
                         <div class="roll-meta">
-                            <span><i class="fa-regular fa-calendar"></i> تاريخ الجلسة: <strong>${roll.date}</strong></span>
-                            <span><i class="fa-solid fa-door-open"></i> المكان: ${roll.hall}</span>
+                            <span><i class="fa-regular fa-calendar"></i> تاريخ الجلسة: <strong>${escapeAttr(roll.date)}</strong></span>
+                            <span><i class="fa-solid fa-door-open"></i> المكان: ${escapeAttr(roll.hall)}</span>
                         </div>
                     </div>
                     <div class="card-actions">
-                        <button class="btn-action btn-preview" onclick="previewPdf('${roll.fileUrl}', '${roll.title}')">
+                        <button class="btn-action btn-preview" data-url="${escapeAttr(roll.fileUrl)}" data-title="${escapeAttr(roll.title)}" onclick="handlePreviewClick(this)">
                             <i class="fa-solid fa-eye"></i> معاينة مباشرة
                         </button>
-                        <a href="${roll.fileUrl}" download="${roll.fileName}" class="btn-action btn-download">
+                        <a href="${escapeAttr(roll.fileUrl)}" download="${escapeAttr(roll.fileName)}" class="btn-action btn-download">
                             <i class="fa-solid fa-download"></i> تحميل الملف
                         </a>
+                        ${deleteButtonHtml}
                     </div>
                 `;
                 grid.appendChild(card);
             });
+        }
+
+        function handlePreviewClick(btn) {
+            previewPdf(btn.dataset.url, btn.dataset.title);
+        }
+
+        function handleDeleteClick(btn) {
+            deleteRoll(btn.dataset.id, btn.dataset.file, btn);
+        }
+
+        function previewPdf(url, title) {
+            document.getElementById("viewerTitle").textContent = title || "معاينة رول الجلسات";
+            document.getElementById("pdfFrame").src = url;
+            document.getElementById("viewerModal").classList.add("active");
+        }
+
+        function closeViewerModal() {
+            document.getElementById("viewerModal").classList.remove("active");
+            document.getElementById("pdfFrame").src = "";
         }
 
         function filterRolls() {
@@ -883,7 +1001,7 @@
 
         function updateFileName(input) {
             if (input.files && input.files[0]) {
-                document.getElementById("fileNameDisplay").innerHTML = `<strong>تم اختيار:</strong> ${input.files[0].name}`;
+                document.getElementById("fileNameDisplay").innerHTML = `<strong>تم اختيار:</strong> ${escapeAttr(input.files[0].name)}`;
             }
         }
 
@@ -948,17 +1066,6 @@
                 submitBtn.disabled = false;
                 submitBtn.textContent = "نشر الرول على البوابة";
             }
-        }
-
-        function previewPdf(url, title) {
-            document.getElementById("viewerTitle").textContent = title;
-            document.getElementById("pdfFrame").src = url;
-            document.getElementById("viewerModal").classList.add("active");
-        }
-
-        function closeViewerModal() {
-            document.getElementById("viewerModal").classList.remove("active");
-            document.getElementById("pdfFrame").src = "";
         }
 
         initAuth();
