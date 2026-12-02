@@ -131,6 +131,26 @@
             transform: translateY(-2px);
         }
 
+        .btn-logs {
+            background-color: rgba(255, 255, 255, 0.12);
+            color: var(--white);
+            border: 1.5px solid rgba(197, 155, 39, 0.6);
+            padding: 0.65rem 1.05rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            gap: 0.45rem;
+            transition: all 0.25s ease;
+        }
+
+        .btn-logs:hover {
+            background-color: rgba(197, 155, 39, 0.22);
+            border-color: var(--accent-gold);
+        }
+
         .btn-auth {
             background-color: transparent;
             color: var(--white);
@@ -421,6 +441,52 @@
             padding: 1.5rem;
         }
 
+        .modal-box.logs-box {
+            max-width: 820px;
+            max-height: 82vh;
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+        }
+
+        .logs-table-wrap {
+            overflow-y: auto;
+            flex: 1;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+
+        .logs-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        .logs-table th,
+        .logs-table td {
+            padding: 0.7rem 0.85rem;
+            text-align: right;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logs-table th {
+            background: #f8fafc;
+            color: var(--primary-navy);
+            font-weight: 700;
+            position: sticky;
+            top: 0;
+        }
+
+        .action-pill {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: rgba(15, 41, 66, 0.08);
+            color: var(--primary-navy);
+        }
+
         @keyframes slideUp {
             from { opacity: 0; transform: translateY(20px); }
             to { opacity: 1; transform: translateY(0); }
@@ -567,6 +633,11 @@
                     رفع رول جلسات جديد (PDF)
                 </button>
 
+                <button class="btn-logs" id="logsBtn" onclick="openLogsModal()">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    سجل النشاطات
+                </button>
+
                 <button class="btn-auth" id="loginBtn" onclick="openLoginModal()">
                     <i class="fa-solid fa-right-to-bracket"></i>
                     دخول الموظف
@@ -683,6 +754,32 @@
         </div>
     </div>
 
+    <div class="modal-overlay" id="logsModal">
+        <div class="modal-box logs-box">
+            <div class="modal-header">
+                <h4><i class="fa-solid fa-clock-rotate-left" style="color: var(--accent-gold);"></i> سجل نشاطات البوابة</h4>
+                <button class="close-btn" onclick="closeLogsModal()">&times;</button>
+            </div>
+            <div class="logs-table-wrap">
+                <table class="logs-table">
+                    <thead>
+                        <tr>
+                            <th>الموظف</th>
+                            <th>العملية</th>
+                            <th>التفاصيل</th>
+                            <th>التوقيت</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logsTableBody">
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 1.5rem;">جاري التحميل...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
     <div class="modal-overlay" id="viewerModal">
         <div class="modal-box viewer-box">
             <div class="modal-header">
@@ -717,9 +814,26 @@
             supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         }
 
+        async function recordActivityLog(actionType, details, actorEmail = null) {
+            if (!supabaseClient) return;
+            const emailToUse = actorEmail || currentUser?.email || "نظام/غير معروف";
+            const { error } = await supabaseClient
+                .from("activity_logs")
+                .insert({
+                    user_email: emailToUse,
+                    action_type: actionType,
+                    details: details
+                });
+
+            if (error) {
+                console.error("تعذر تسجيل النشاط:", error.message);
+            }
+        }
+
         function updateAuthUI(user) {
             currentUser = user;
             const uploadTriggerBtn = document.getElementById("uploadTriggerBtn");
+            const logsBtn = document.getElementById("logsBtn");
             const loginBtn = document.getElementById("loginBtn");
             const logoutBtn = document.getElementById("logoutBtn");
             const staffBadge = document.getElementById("staffBadge");
@@ -727,17 +841,20 @@
 
             if (user) {
                 uploadTriggerBtn.style.display = "inline-flex";
+                logsBtn.style.display = "inline-flex";
                 loginBtn.style.display = "none";
                 logoutBtn.style.display = "inline-flex";
                 staffBadge.style.display = "inline-flex";
                 staffEmailText.textContent = user.email;
             } else {
                 uploadTriggerBtn.style.display = "none";
+                logsBtn.style.display = "none";
                 loginBtn.style.display = "inline-flex";
                 logoutBtn.style.display = "none";
                 staffBadge.style.display = "none";
                 staffEmailText.textContent = "";
                 closeUploadModal();
+                closeLogsModal();
             }
 
             if (rollsData.length > 0) {
@@ -783,7 +900,7 @@
             submitBtn.disabled = true;
             submitBtn.textContent = "جاري التحقق...";
 
-            const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
 
             submitBtn.disabled = false;
             submitBtn.textContent = "تسجيل الدخول";
@@ -794,12 +911,68 @@
                 return;
             }
 
+            await recordActivityLog(
+                "تسجيل دخول",
+                "تم تسجيل دخول الموظف إلى لوحة التحكم",
+                data?.user?.email || email
+            );
+
             closeLoginModal();
         }
 
         async function handleLogout() {
             if (!supabaseClient) return;
             await supabaseClient.auth.signOut();
+        }
+
+        function openLogsModal() {
+            if (!currentUser) {
+                openLoginModal();
+                return;
+            }
+            document.getElementById("logsModal").classList.add("active");
+            loadActivityLogs();
+        }
+
+        function closeLogsModal() {
+            document.getElementById("logsModal").classList.remove("active");
+        }
+
+        async function loadActivityLogs() {
+            const tbody = document.getElementById("logsTableBody");
+            if (!supabaseClient || !currentUser) return;
+
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; padding: 1.5rem;">جاري تحميل السجل...</td></tr>`;
+
+            const { data, error } = await supabaseClient
+                .from("activity_logs")
+                .select("*")
+                .order("created_at", { ascending: false })
+                .limit(100);
+
+            if (error) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: #dc2626; padding: 1.5rem;">تعذر جلب السجل: \${escapeAttr(error.message)}</td></tr>`;
+                return;
+            }
+
+            if (!data || data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">لا توجد أنشطة مسجلة بعد.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = data.map(row => {
+                const formattedDate = row.created_at
+                    ? new Date(row.created_at).toLocaleString("ar-EG")
+                    : "-";
+                return `
+                    <tr>
+                        <td>\${escapeAttr(row.user_email || "-")}</td>
+                        <td><span class="action-pill">\${escapeAttr(row.action_type || "-")}</span></td>
+                        <td>\${escapeAttr(row.details || "-")}</td>
+                        <td dir="ltr" style="text-align: right;">\${escapeAttr(formattedDate)}</td>
+                    </tr>
+                `;
+            }).join("");
         }
 
         function extractStoragePath(fileUrlOrPath) {
@@ -905,13 +1078,13 @@
             const grid = document.getElementById("rollsGrid");
             const countBadge = document.getElementById("rollsCount");
             grid.innerHTML = "";
-            countBadge.textContent = `${data.length} ملفات`;
+            countBadge.textContent = `\${data.length} ملفات`;
 
             if (data.length === 0) {
                 const msg = !supabaseClient
                     ? "الواجهة جاهزة. أضف بيانات Supabase لربط قاعدة البيانات وعرض الرولات."
                     : "لا توجد رولات جلسات مطابقة لبحثك حالياً.";
-                grid.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 3rem;">${msg}</p>`;
+                grid.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 3rem;">\${msg}</p>`;
                 return;
             }
 
@@ -928,148 +1101,13 @@
                 card.innerHTML = `
                     <div>
                         <div class="card-top">
-                            <span class="circuit-tag">${escapeAttr(roll.circuit)}</span>
+                            <span class="circuit-tag">\${escapeAttr(roll.circuit)}</span>
                             <span class="pdf-badge"><i class="fa-solid fa-file-pdf"></i> PDF</span>
                         </div>
-                        <h4 class="roll-title">${escapeAttr(roll.title)}</h4>
+                        <h4 class="roll-title">\${escapeAttr(roll.title)}</h4>
                         <div class="roll-meta">
-                            <span><i class="fa-regular fa-calendar"></i> تاريخ الجلسة: <strong>${escapeAttr(roll.date)}</strong></span>
-                            <span><i class="fa-solid fa-door-open"></i> المكان: ${escapeAttr(roll.hall)}</span>
+                            <span><i class="fa-regular fa-calendar"></i> تاريخ الجلسة: <strong>\${escapeAttr(roll.date)}</strong></span>
+                            <span><i class="fa-solid fa-door-open"></i> المكان: \${escapeAttr(roll.hall)}</span>
                         </div>
                     </div>
-                    <div class="card-actions">
-                        <button class="btn-action btn-preview" data-url="${escapeAttr(roll.fileUrl)}" data-title="${escapeAttr(roll.title)}" onclick="handlePreviewClick(this)">
-                            <i class="fa-solid fa-eye"></i> معاينة مباشرة
-                        </button>
-                        <a href="${escapeAttr(roll.fileUrl)}" download="${escapeAttr(roll.fileName)}" class="btn-action btn-download">
-                            <i class="fa-solid fa-download"></i> تحميل الملف
-                        </a>
-                        ${deleteButtonHtml}
-                    </div>
-                `;
-                grid.appendChild(card);
-            });
-        }
-
-        function handlePreviewClick(btn) {
-            previewPdf(btn.dataset.url, btn.dataset.title);
-        }
-
-        function handleDeleteClick(btn) {
-            deleteRoll(btn.dataset.id, btn.dataset.file, btn);
-        }
-
-        function previewPdf(url, title) {
-            document.getElementById("viewerTitle").textContent = title || "معاينة رول الجلسات";
-            document.getElementById("pdfFrame").src = url;
-            document.getElementById("viewerModal").classList.add("active");
-        }
-
-        function closeViewerModal() {
-            document.getElementById("viewerModal").classList.remove("active");
-            document.getElementById("pdfFrame").src = "";
-        }
-
-        function filterRolls() {
-            const searchText = document.getElementById("searchInput").value.toLowerCase();
-            const circuitValue = document.getElementById("circuitFilter").value;
-            const dateValue = document.getElementById("dateFilter").value;
-
-            const filtered = rollsData.filter(roll => {
-                const matchesText = roll.title.toLowerCase().includes(searchText) || roll.hall.toLowerCase().includes(searchText);
-                const matchesCircuit = circuitValue === "all" || roll.circuit === circuitValue;
-                const matchesDate = !dateValue || roll.date === dateValue;
-                return matchesText && matchesCircuit && matchesDate;
-            });
-
-            renderRolls(filtered);
-        }
-
-        function openUploadModal() {
-            if (!currentUser) {
-                openLoginModal();
-                return;
-            }
-            document.getElementById("uploadModal").classList.add("active");
-        }
-
-        function closeUploadModal() {
-            document.getElementById("uploadModal").classList.remove("active");
-            document.getElementById("uploadForm").reset();
-            document.getElementById("fileNameDisplay").textContent = "اضغط هنا لاختيار ملف PDF من جهازك";
-        }
-
-        function updateFileName(input) {
-            if (input.files && input.files[0]) {
-                document.getElementById("fileNameDisplay").innerHTML = `<strong>تم اختيار:</strong> ${escapeAttr(input.files[0].name)}`;
-            }
-        }
-
-        async function handleFileUpload(e) {
-            e.preventDefault();
-            if (!supabaseClient) {
-                alert("يرجى أولاً ضبط بيانات Supabase في الكود.");
-                return;
-            }
-
-            if (!currentUser) {
-                alert("يجب تسجيل الدخول أولاً لرفع ملفات الرول.");
-                openLoginModal();
-                return;
-            }
-
-            const fileInput = document.getElementById("pdfFileInput");
-            const file = fileInput.files[0];
-            if (!file) return;
-
-            const submitBtn = e.target.querySelector(".btn-submit");
-            submitBtn.disabled = true;
-            submitBtn.textContent = "جاري الرفع والحفظ...";
-
-            try {
-                const safeFileName = `${Date.now()}_${file.name.replace(/\s+/g, "_")}`;
-                const filePath = `sessions/${safeFileName}`;
-
-                const { error: uploadError } = await supabaseClient.storage
-                    .from("court-rolls")
-                    .upload(filePath, file, {
-                        contentType: "application/pdf",
-                        upsert: false
-                    });
-
-                if (uploadError) throw uploadError;
-
-                const { data: urlData } = supabaseClient.storage
-                    .from("court-rolls")
-                    .getPublicUrl(filePath);
-
-                const newRow = {
-                    title: document.getElementById("rollTitle").value,
-                    circuit: document.getElementById("rollCircuit").value,
-                    session_date: document.getElementById("rollDate").value,
-                    hall: document.getElementById("rollHall").value,
-                    file_url: urlData.publicUrl,
-                    file_name: file.name
-                };
-
-                const { error: insertError } = await supabaseClient
-                    .from("rolls")
-                    .insert(newRow);
-
-                if (insertError) throw insertError;
-
-                await loadRollsFromCloud();
-                closeUploadModal();
-            } catch (err) {
-                alert("حدث خطأ أثناء رفع الرول: " + err.message);
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.textContent = "نشر الرول على البوابة";
-            }
-        }
-
-        initAuth();
-        loadRollsFromCloud();
-    </script>
-</body>
-</html>
+                    <div class="
