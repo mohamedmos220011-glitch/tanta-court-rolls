@@ -951,7 +951,7 @@
                 .limit(100);
 
             if (error) {
-                tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: #dc2626; padding: 1.5rem;">تعذر جلب السجل: \${escapeAttr(error.message)}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: #dc2626; padding: 1.5rem;">تعذر جلب السجل: ${escapeAttr(error.message)}</td></tr>`;
                 return;
             }
 
@@ -966,10 +966,10 @@
                     : "-";
                 return `
                     <tr>
-                        <td>\${escapeAttr(row.user_email || "-")}</td>
-                        <td><span class="action-pill">\${escapeAttr(row.action_type || "-")}</span></td>
-                        <td>\${escapeAttr(row.details || "-")}</td>
-                        <td dir="ltr" style="text-align: right;">\${escapeAttr(formattedDate)}</td>
+                        <td>${escapeAttr(row.user_email || "-")}</td>
+                        <td><span class="action-pill">${escapeAttr(row.action_type || "-")}</span></td>
+                        <td>${escapeAttr(row.details || "-")}</td>
+                        <td dir="ltr" style="text-align: right;">${escapeAttr(formattedDate)}</td>
                     </tr>
                 `;
             }).join("");
@@ -1078,13 +1078,13 @@
             const grid = document.getElementById("rollsGrid");
             const countBadge = document.getElementById("rollsCount");
             grid.innerHTML = "";
-            countBadge.textContent = `\${data.length} ملفات`;
+            countBadge.textContent = `${data.length} ملفات`;
 
             if (data.length === 0) {
                 const msg = !supabaseClient
                     ? "الواجهة جاهزة. أضف بيانات Supabase لربط قاعدة البيانات وعرض الرولات."
                     : "لا توجد رولات جلسات مطابقة لبحثك حالياً.";
-                grid.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 3rem;">\${msg}</p>`;
+                grid.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 3rem;">${msg}</p>`;
                 return;
             }
 
@@ -1101,13 +1101,148 @@
                 card.innerHTML = `
                     <div>
                         <div class="card-top">
-                            <span class="circuit-tag">\${escapeAttr(roll.circuit)}</span>
+                            <span class="circuit-tag">${escapeAttr(roll.circuit)}</span>
                             <span class="pdf-badge"><i class="fa-solid fa-file-pdf"></i> PDF</span>
                         </div>
-                        <h4 class="roll-title">\${escapeAttr(roll.title)}</h4>
+                        <h4 class="roll-title">${escapeAttr(roll.title)}</h4>
                         <div class="roll-meta">
-                            <span><i class="fa-regular fa-calendar"></i> تاريخ الجلسة: <strong>\${escapeAttr(roll.date)}</strong></span>
-                            <span><i class="fa-solid fa-door-open"></i> المكان: \${escapeAttr(roll.hall)}</span>
+                            <span><i class="fa-regular fa-calendar"></i> تاريخ الجلسة: <strong>${escapeAttr(roll.date)}</strong></span>
+                            <span><i class="fa-solid fa-door-open"></i> المكان: ${escapeAttr(roll.hall)}</span>
                         </div>
                     </div>
-                    <div class="
+                    <div class="card-actions">
+                        <button class="btn-action btn-preview" data-url="${escapeAttr(roll.fileUrl)}" data-title="${escapeAttr(roll.title)}" onclick="handlePreviewClick(this)">
+                            <i class="fa-solid fa-eye"></i> معاينة مباشرة
+                        </button>
+                        <a href="${escapeAttr(roll.fileUrl)}" download="${escapeAttr(roll.fileName)}" class="btn-action btn-download">
+                            <i class="fa-solid fa-download"></i> تحميل الملف
+                        </a>
+                        ${deleteButtonHtml}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function handlePreviewClick(btn) {
+            previewPdf(btn.dataset.url, btn.dataset.title);
+        }
+
+        function handleDeleteClick(btn) {
+            deleteRoll(btn.dataset.id, btn.dataset.file, btn);
+        }
+
+        function previewPdf(url, title) {
+            document.getElementById("viewerTitle").textContent = title || "معاينة رول الجلسات";
+            document.getElementById("pdfFrame").src = url;
+            document.getElementById("viewerModal").classList.add("active");
+        }
+
+        function closeViewerModal() {
+            document.getElementById("viewerModal").classList.remove("active");
+            document.getElementById("pdfFrame").src = "";
+        }
+
+        function filterRolls() {
+            const searchText = document.getElementById("searchInput").value.toLowerCase();
+            const circuitValue = document.getElementById("circuitFilter").value;
+            const dateValue = document.getElementById("dateFilter").value;
+
+            const filtered = rollsData.filter(roll => {
+                const matchesText = roll.title.toLowerCase().includes(searchText) || roll.hall.toLowerCase().includes(searchText);
+                const matchesCircuit = circuitValue === "all" || roll.circuit === circuitValue;
+                const matchesDate = !dateValue || roll.date === dateValue;
+                return matchesText && matchesCircuit && matchesDate;
+            });
+
+            renderRolls(filtered);
+        }
+
+        function openUploadModal() {
+            if (!currentUser) {
+                openLoginModal();
+                return;
+            }
+            document.getElementById("uploadModal").classList.add("active");
+        }
+
+        function closeUploadModal() {
+            document.getElementById("uploadModal").classList.remove("active");
+            document.getElementById("uploadForm").reset();
+            document.getElementById("fileNameDisplay").textContent = "اضغط هنا لاختيار ملف PDF من جهازك";
+        }
+
+        function updateFileName(input) {
+            if (input.files && input.files[0]) {
+                document.getElementById("fileNameDisplay").innerHTML = `<strong>تم اختيار:</strong> ${escapeAttr(input.files[0].name)}`;
+            }
+        }
+
+        async function handleFileUpload(e) {
+            e.preventDefault();
+            if (!supabaseClient) {
+                alert("يرجى أولاً ضبط بيانات Supabase في الكود.");
+                return;
+            }
+
+            if (!currentUser) {
+                alert("يجب تسجيل الدخول أولاً لرفع ملفات الرول.");
+                openLoginModal();
+                return;
+            }
+
+            const fileInput = document.getElementById("pdfFileInput");
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            const submitBtn = e.target.querySelector(".btn-submit");
+            submitBtn.disabled = true;
+            submitBtn.textContent = "جاري الرفع والحفظ...";
+
+            try {
+                const safeFileName = `${Date.now()}_${file.name.replace(/\s+/g, "_")}`;
+                const filePath = `sessions/${safeFileName}`;
+
+                const { error: uploadError } = await supabaseClient.storage
+                    .from("court-rolls")
+                    .upload(filePath, file, {
+                        contentType: "application/pdf",
+                        upsert: false
+                    });
+
+                if (uploadError) throw uploadError;
+
+                const { data: urlData } = supabaseClient.storage
+                    .from("court-rolls")
+                    .getPublicUrl(filePath);
+
+                const newRow = {
+                    title: document.getElementById("rollTitle").value,
+                    circuit: document.getElementById("rollCircuit").value,
+                    session_date: document.getElementById("rollDate").value,
+                    hall: document.getElementById("rollHall").value,
+                    file_url: urlData.publicUrl,
+                    file_name: file.name
+                };
+
+                const { error: insertError } = await supabaseClient
+                    .from("rolls")
+                    .insert(newRow);
+
+                if (insertError) throw insertError;
+
+                await loadRollsFromCloud();
+                closeUploadModal();
+            } catch (err) {
+                alert("حدث خطأ أثناء رفع الرول: " + err.message);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "نشر الرول على البوابة";
+            }
+        }
+
+        initAuth();
+        loadRollsFromCloud();
+    </script>
+</body>
+</html>
