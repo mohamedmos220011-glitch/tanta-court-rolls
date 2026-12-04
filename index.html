@@ -1162,6 +1162,20 @@
             }
         }
 
+        function sortRollsNewestFirst(list) {
+            return [...list].sort((a, b) => {
+                const dateA = a.date ? new Date(a.date).getTime() : 0;
+                const dateB = b.date ? new Date(b.date).getTime() : 0;
+                if (dateB !== dateA) return dateB - dateA;
+
+                const createdA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+                const createdB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+                if (createdB !== createdA) return createdB - createdA;
+
+                return String(b.id ?? "").localeCompare(String(a.id ?? ""), "ar", { numeric: true });
+            });
+        }
+
         async function loadRollsFromCloud() {
             if (!supabaseClient) {
                 renderRolls([]);
@@ -1171,7 +1185,8 @@
             const { data, error } = await supabaseClient
                 .from("rolls")
                 .select("*")
-                .order("session_date", { ascending: false });
+                .order("session_date", { ascending: false })
+                .order("created_at", { ascending: false });
 
             if (error) {
                 console.error("خطأ في جلب الرولات:", error.message);
@@ -1179,15 +1194,18 @@
                 return;
             }
 
-            rollsData = data.map(item => ({
-                id: item.id,
-                title: item.title,
-                circuit: item.circuit,
-                date: item.session_date,
-                hall: item.hall,
-                fileUrl: item.file_url,
-                fileName: item.file_name
-            }));
+            rollsData = sortRollsNewestFirst(
+                (data || []).map(item => ({
+                    id: item.id,
+                    title: item.title,
+                    circuit: item.circuit,
+                    date: item.session_date,
+                    createdAt: item.created_at,
+                    hall: item.hall,
+                    fileUrl: item.file_url,
+                    fileName: item.file_name
+                }))
+            );
 
             renderRolls(rollsData);
         }
@@ -1275,12 +1293,14 @@
             const circuitValue = document.getElementById("circuitFilter").value;
             const dateValue = document.getElementById("dateFilter").value;
 
-            const filtered = rollsData.filter(roll => {
-                const matchesText = roll.title.toLowerCase().includes(searchText) || roll.hall.toLowerCase().includes(searchText);
-                const matchesCircuit = circuitValue === "all" || roll.circuit === circuitValue;
-                const matchesDate = !dateValue || roll.date === dateValue;
-                return matchesText && matchesCircuit && matchesDate;
-            });
+            const filtered = sortRollsNewestFirst(
+                rollsData.filter(roll => {
+                    const matchesText = roll.title.toLowerCase().includes(searchText) || roll.hall.toLowerCase().includes(searchText);
+                    const matchesCircuit = circuitValue === "all" || roll.circuit === circuitValue;
+                    const matchesDate = !dateValue || roll.date === dateValue;
+                    return matchesText && matchesCircuit && matchesDate;
+                })
+            );
 
             renderRolls(filtered);
         }
