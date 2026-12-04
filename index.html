@@ -1118,6 +1118,9 @@
             const confirmed = confirm("هل أنت متأكد من حذف هذا الرول نهائياً؟ لا يمكن التراجع عن هذا الإجراء.");
             if (!confirmed) return;
 
+            const targetRoll = rollsData.find(r => String(r.id) === String(rollId));
+            const rollTitleForLog = targetRoll?.title || String(rollId);
+
             const originalHtml = btnElement ? btnElement.innerHTML : "";
             if (btnElement) {
                 btnElement.disabled = true;
@@ -1142,6 +1145,11 @@
                     .eq("id", rollId);
 
                 if (dbError) throw dbError;
+
+                await recordActivityLog(
+                    "حذف رول",
+                    `تم حذف رول "${rollTitleForLog}"${storagePath ? ` (${storagePath})` : ""}`
+                );
 
                 await loadRollsFromCloud();
                 alert("تم حذف الرول بنجاح.");
@@ -1403,102 +1411,4 @@
 
         function updateFileName(input) {
             if (input.files && input.files[0]) {
-                document.getElementById("fileNameDisplay").innerHTML = `<strong>تم اختيار:</strong> ${escapeAttr(input.files[0].name)}`;
-            }
-        }
-
-        async function handleFileUpload(e) {
-            e.preventDefault();
-            if (!supabaseClient) {
-                alert("يرجى أولاً ضبط بيانات Supabase في الكود.");
-                return;
-            }
-
-            if (!currentUser) {
-                alert("يجب تسجيل الدخول أولاً لرفع ملفات الرول.");
-                openLoginModal();
-                return;
-            }
-
-            const submitBtn = document.getElementById("uploadSubmitBtn");
-            submitBtn.disabled = true;
-            submitBtn.textContent = uploadSourceMode === "existing" ? "جاري الربط والحفظ..." : "جاري الرفع والحفظ...";
-
-            try {
-                let fileUrl = "";
-                let fileName = "";
-                let sourceLabel = "ملف جديد";
-
-                if (uploadSourceMode === "existing") {
-                    const selectedIdx = document.getElementById("existingStorageFileSelect").value;
-                    const chosenFile = existingStorageFiles[Number(selectedIdx)];
-                    if (!chosenFile) {
-                        throw new Error("يرجى اختيار ملف موجود من القائمة أولاً.");
-                    }
-                    fileUrl = chosenFile.url;
-                    fileName = chosenFile.name;
-                    sourceLabel = `ربط ملف موجود (${chosenFile.path})`;
-                } else {
-                    const fileInput = document.getElementById("pdfFileInput");
-                    const file = fileInput.files[0];
-                    if (!file) {
-                        throw new Error("يرجى اختيار ملف PDF أولاً.");
-                    }
-
-                    const safeFileName = `${Date.now()}_${file.name.replace(/\s+/g, "_")}`;
-                    const filePath = `sessions/${safeFileName}`;
-
-                    const { error: uploadError } = await supabaseClient.storage
-                        .from("court-rolls")
-                        .upload(filePath, file, {
-                            contentType: "application/pdf",
-                            upsert: false
-                        });
-
-                    if (uploadError) throw uploadError;
-
-                    const { data: urlData } = supabaseClient.storage
-                        .from("court-rolls")
-                        .getPublicUrl(filePath);
-
-                    fileUrl = urlData.publicUrl;
-                    fileName = file.name;
-                    sourceLabel = `رفع ملف جديد (${filePath})`;
-                }
-
-                const rollTitle = document.getElementById("rollTitle").value;
-                const newRow = {
-                    title: rollTitle,
-                    circuit: document.getElementById("rollCircuit").value,
-                    session_date: document.getElementById("rollDate").value,
-                    hall: document.getElementById("rollHall").value,
-                    file_url: fileUrl,
-                    file_name: fileName
-                };
-
-                const { error: insertError } = await supabaseClient
-                    .from("rolls")
-                    .insert(newRow);
-
-                if (insertError) throw insertError;
-
-                await recordActivityLog(
-                    "إضافة رول",
-                    `تم نشر رول "${rollTitle}" عبر ${sourceLabel}`
-                );
-
-                await loadRollsFromCloud();
-                closeUploadModal();
-            } catch (err) {
-                alert("حدث خطأ أثناء رفع الرول: " + err.message);
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.textContent = uploadSourceMode === "existing" ? "ربط الملف ونشر الرول على البوابة" : "نشر الرول على البوابة";
-            }
-        }
-
-        initAuth();
-        loadRollsFromCloud();
-    </script>
-</body>
-</html>
+                document.get
