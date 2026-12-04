@@ -12,6 +12,979 @@
 
     <style>
         :root {
+            --primary-navy: #0b1f33;
+            --secondary-navy: #163656;
+            --accent-gold: #c59b27;
+            --accent-gold-hover: #dca923;
+            --accent-gold-soft: rgba(197, 155, 39, 0.14);
+            --bg-light: #f3f6fa;
+            --white: #ffffff;
+            --text-dark: #0f172a;
+            --text-muted: #5c6b7f;
+            --border-color: #e2e8f0;
+            --danger: #dc2626;
+            --danger-soft: #fef2f2;
+            --shadow-sm: 0 2px 10px rgba(11, 31, 51, 0.05);
+            --shadow-md: 0 10px 28px rgba(11, 31, 51, 0.1);
+            --shadow-lg: 0 22px 48px rgba(11, 31, 51, 0.22);
+            --radius: 14px;
+            --radius-sm: 9px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.65;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-light);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-navy);
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-navy) 0%, var(--secondary-navy) 100%);
+            color: var(--white);
+            border-bottom: 3px solid var(--accent-gold);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-md);
+        }
+
+        .navbar {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 0.9rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .brand-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--accent-gold-soft);
+            border: 1.5px solid var(--accent-gold);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--accent-gold);
+            flex-shrink: 0;
+        }
+
+        .brand-text h1 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            line-height: 1.25;
+        }
+
+        .brand-text span {
+            font-size: 0.82rem;
+            color: #cbd5e1;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .auth-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            flex-wrap: wrap;
+        }
+
+        .staff-badge {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(197, 155, 39, 0.55);
+            color: #f8fafc;
+            padding: 0.45rem 0.9rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.84rem;
+            font-weight: 600;
+            display: none;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .btn-upload-trigger {
+            background-color: var(--accent-gold);
+            color: var(--primary-navy);
+            border: none;
+            padding: 0.65rem 1.2rem;
+            border-radius: var(--radius-sm);
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 14px rgba(197, 155, 39, 0.28);
+        }
+
+        .btn-upload-trigger:hover {
+            background-color: var(--accent-gold-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-auth {
+            background-color: rgba(255, 255, 255, 0.04);
+            color: var(--white);
+            border: 1.5px solid rgba(255, 255, 255, 0.28);
+            padding: 0.6rem 1.05rem;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            transition: all 0.25s ease;
+        }
+
+        .btn-auth:hover {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+            background-color: rgba(197, 155, 39, 0.08);
+        }
+
+        .hero {
+            background: radial-gradient(circle at top center, #1b4066 0%, var(--primary-navy) 70%);
+            color: var(--white);
+            padding: 3rem 1.5rem 4.75rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(197, 155, 39, 0.15);
+            border: 1px solid rgba(197, 155, 39, 0.4);
+            color: #f3d27a;
+            padding: 0.3rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-bottom: 0.9rem;
+        }
+
+        .hero h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 0.6rem;
+            line-height: 1.3;
+        }
+
+        .hero p {
+            color: #cbd5e1;
+            max-width: 640px;
+            margin: 0 auto;
+            font-size: 1rem;
+        }
+
+        .search-container {
+            max-width: 1140px;
+            margin: -2.6rem auto 2rem;
+            padding: 0 1.5rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .search-box {
+            background: var(--white);
+            padding: 1.35rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+            display: grid;
+            grid-template-columns: 2fr 1.15fr 1fr 1.05fr auto;
+            gap: 0.8rem;
+            align-items: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-group i {
+            position: absolute;
+            right: 0.95rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--accent-gold);
+            pointer-events: none;
+            font-size: 0.92rem;
+        }
+
+        .search-box input,
+        .search-box select {
+            width: 100%;
+            padding: 0.78rem 2.45rem 0.78rem 0.85rem;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            background-color: #f8fafc;
+            transition: all 0.25s ease;
+        }
+
+        .search-box input:focus,
+        .search-box select:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+            background-color: var(--white);
+            box-shadow: 0 0 0 3px rgba(197, 155, 39, 0.14);
+        }
+
+        .btn-reset-filter {
+            padding: 0.78rem 1rem;
+            border-radius: var(--radius-sm);
+            border: 1.5px solid var(--border-color);
+            background: #f8fafc;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.86rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-reset-filter:hover {
+            border-color: var(--primary-navy);
+            color: var(--primary-navy);
+            background: #eef2f6;
+        }
+
+        .main-content {
+            max-width: 1220px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 1.5rem 4rem;
+            flex: 1;
+        }
+
+        .stats-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 1rem 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: var(--accent-gold-soft);
+            color: var(--primary-navy);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            flex-shrink: 0;
+        }
+
+        .stat-info span {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .stat-info strong {
+            font-size: 1.15rem;
+            color: var(--primary-navy);
+            font-weight: 800;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 0.8rem;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .section-header h3 {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--primary-navy);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .badge-count {
+            background: var(--primary-navy);
+            color: var(--accent-gold);
+            padding: 0.28rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 800;
+        }
+
+        .rolls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 1.4rem;
+        }
+
+        .roll-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            border-top: 4px solid var(--primary-navy);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-top-color 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .roll-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+            border-top-color: var(--accent-gold);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .circuit-tag {
+            background: rgba(11, 31, 51, 0.07);
+            color: var(--primary-navy);
+            padding: 0.32rem 0.8rem;
+            border-radius: 7px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .pdf-badge {
+            color: var(--danger);
+            background: var(--danger-soft);
+            padding: 0.3rem 0.65rem;
+            border-radius: 7px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            flex-shrink: 0;
+        }
+
+        .roll-title {
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 0.8rem;
+            line-height: 1.45;
+        }
+
+        .roll-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin-bottom: 1.35rem;
+            background: #f8fafc;
+            padding: 0.78rem 0.95rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid #edf2f7;
+        }
+
+        .roll-meta span {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .roll-meta span i {
+            color: var(--accent-gold);
+            width: 16px;
+            text-align: center;
+            margin-top: 3px;
+            flex-shrink: 0;
+        }
+
+        .date-ar-sub {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--primary-navy);
+            font-weight: 700;
+            margin-top: 1px;
+        }
+
+        .card-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.65rem;
+            border-top: 1px solid var(--border-color);
+            padding-top: 1rem;
+        }
+
+        .btn-action {
+            padding: 0.65rem 0.75rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            transition: all 0.2s ease;
+            border: none;
+        }
+
+        .btn-preview {
+            background: #f1f5f9;
+            color: var(--primary-navy);
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-preview:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-download {
+            background: var(--primary-navy);
+            color: var(--white);
+        }
+
+        .btn-download:hover {
+            background: var(--secondary-navy);
+        }
+
+        .btn-delete-roll {
+            grid-column: 1 / -1;
+            background: var(--danger-soft);
+            color: var(--danger);
+            border: 1px solid #fecaca;
+            margin-top: 0.1rem;
+        }
+
+        .btn-delete-roll:hover:not(:disabled) {
+            background: var(--danger);
+            color: var(--white);
+        }
+
+        .btn-delete-roll:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            background: var(--white);
+            border: 1px dashed #cbd5e1;
+            border-radius: var(--radius);
+            padding: 3.5rem 1.5rem;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 2.4rem;
+            color: #94a3b8;
+            margin-bottom: 0.75rem;
+            display: block;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(11, 31, 51, 0.72);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: var(--white);
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 520px;
+            padding: 1.85rem;
+            box-shadow: var(--shadow-lg);
+            border-top: 4px solid var(--accent-gold);
+            animation: slideUp 0.25s ease;
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+
+        .modal-box.viewer-box {
+            max-width: 960px;
+            height: 86vh;
+            max-height: 86vh;
+            display: flex;
+            flex-direction: column;
+            padding: 1.35rem 1.5rem;
+            overflow: hidden;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.9rem;
+            margin-bottom: 1.35rem;
+            gap: 1rem;
+        }
+
+        .modal-header h4 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--primary-navy);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .close-btn {
+            background: #f1f5f9;
+            border: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .close-btn:hover {
+            background: #e2e8f0;
+            color: var(--text-dark);
+        }
+
+        .form-group {
+            margin-bottom: 1.05rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+            font-size: 0.88rem;
+            color: var(--primary-navy);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.72rem 0.9rem;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 0.92rem;
+            color: var(--text-dark);
+            background-color: #f8fafc;
+            transition: all 0.2s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+            background-color: var(--white);
+            box-shadow: 0 0 0 3px rgba(197, 155, 39, 0.14);
+        }
+
+        .file-drop-area {
+            border: 2px dashed var(--accent-gold);
+            background: #fffdf7;
+            padding: 1.4rem 1rem;
+            text-align: center;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .file-drop-area:hover {
+            background: #fef9e7;
+            border-color: var(--accent-gold-hover);
+        }
+
+        .file-drop-area i {
+            font-size: 1.9rem;
+            color: var(--accent-gold);
+            margin-bottom: 0.45rem;
+        }
+
+        .file-drop-area p {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 0.82rem;
+            background: var(--primary-navy);
+            color: var(--white);
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 0.96rem;
+            font-weight: 800;
+            cursor: pointer;
+            margin-top: 0.4rem;
+            transition: background 0.2s ease;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            background: var(--secondary-navy);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .error-msg {
+            background: var(--danger-soft);
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            padding: 0.7rem 0.9rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.86rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .pdf-iframe {
+            width: 100%;
+            flex: 1;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: #f8fafc;
+        }
+
+        footer {
+            background: var(--primary-navy);
+            color: #cbd5e1;
+            text-align: center;
+            padding: 1.65rem 1rem;
+            border-top: 3px solid var(--accent-gold);
+            font-size: 0.88rem;
+            margin-top: auto;
+        }
+
+        @media (max-width: 1024px) {
+            .search-box {
+                grid-template-columns: 1fr 1fr;
+            }
+            .search-box .input-group:first-child {
+                grid-column: 1 / -1;
+            }
+            .stats-strip {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .search-box {
+                grid-template-columns: 1fr;
+            }
+            .hero {
+                padding: 2.4rem 1.25rem 4.2rem;
+            }
+            .hero h2 {
+                font-size: 1.55rem;
+            }
+            .navbar {
+                justify-content: center;
+                text-align: center;
+            }
+            .brand {
+                flex-direction: column;
+                gap: 0.55rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="navbar">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-scale-balanced"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>محكمة غرب طنطا الابتدائية</h1>
+                    <span>البوابة الإلكترونية لرول الجلسات القضائية</span>
+                </div>
+            </div>
+
+            <div class="auth-controls">
+                <span class="staff-badge" id="staffBadge">
+                    <i class="fa-solid fa-user-shield" style="color: var(--accent-gold);"></i>
+                    <span id="staffEmailText"></span>
+                </span>
+
+                <button class="btn-upload-trigger" id="uploadTriggerBtn" onclick="openUploadModal()">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    رفع رول جلسات جديد (PDF)
+                </button>
+
+                <button class="btn-auth" id="loginBtn" onclick="openLoginModal()">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    دخول الموظف
+                </button>
+
+                <button class="btn-auth" id="logoutBtn" style="display: none;" onclick="handleLogout()">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    خروج
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-badge">
+            <i class="fa-solid fa-shield-halved"></i>
+            الخدمات القضائية الرقمية
+        </div>
+        <h2>الاستعلام وتحميل رول الجلسات اليومي</h2>
+        <p>خدمة إلكترونية ميسرة للسادة المحامين والمتقاضين للاطلاع على جداول الجلسات لجميع الدوائر وتحميلها بصيغة PDF.</p>
+    </section>
+
+    <div class="search-container">
+        <div class="search-box">
+            <div class="input-group">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchInput" placeholder="ابحث باسم الدائرة، رقم القاعة، أو عنوان الرول..." onkeyup="filterRolls()">
+            </div>
+            <div class="input-group">
+                <i class="fa-solid fa-gavel"></i>
+                <select id="circuitFilter" onchange="filterRolls()">
+                    <option value="all">جميع الدوائر القضائية</option>
+                    <option value="مدني كلي">دوائر المدني الكلي</option>
+                    <option value="جنح مستأنف">دوائر الجنح المستأنفة</option>
+                    <option value="أسرة">محكمة الأسرة</option>
+                    <option value="تجاري وعمال">الدوائر التجارية والعمالية</option>
+                    <option value="جزئي">الدوائر الجزئية</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <i class="fa-solid fa-calendar-days"></i>
+                <input type="date" id="dateFilter" onchange="filterRolls()">
+            </div>
+            <div class="input-group">
+                <i class="fa-solid fa-arrow-down-short-wide"></i>
+                <select id="sortOrder" onchange="filterRolls()">
+                    <option value="newest">التاريخ: الأحدث أولاً</option>
+                    <option value="oldest">التاريخ: الأقدم أولاً</option>
+                </select>
+            </div>
+            <button type="button" class="btn-reset-filter" onclick="resetFilters()" title="إعادة ضبط البحث">
+                <i class="fa-solid fa-rotate-left"></i>
+                إعادة ضبط
+            </button>
+        </div>
+    </div>
+
+    <main class="main-content">
+        <div class="stats-strip">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fa-solid fa-file-pdf"></i>
+                </div>
+                <div class="stat-info">
+                    <span>إجمالي الرولات المنشورة</span>
+                    <strong id="totalRollsStat">0</strong>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fa-solid fa-filter"></i>
+                </div>
+                <div class="stat-info">
+                    <span>النتائج المطابقة للبحث</span>
+                    <strong id="filteredRollsStat">0</strong>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fa-solid fa-landmark-dome"></i>
+                </div>
+                <div class="stat-info">
+                    <span>الدوائر القضائية المتاحة</span>
+                    <strong>5 دوائر</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <h3><i class="fa-solid fa-folder-open" style="color: var(--accent-gold);"></i> رولات الجلسات المتاحة</h3>
+            <span class="badge-count" id="rollsCount">0 ملفات</span>
+        </div>
+
+        <div class="rolls-grid" id="rollsGrid"></div>
+    </main>
+
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h4><i class="fa-solid fa-lock" style="color: var(--accent-gold);"></i> تسجيل دخول الموظف المختص</h4>
+                <button class="close-btn" onclick="closeLoginModal()">&times;</button>
+            </div>
+            <div class="error-msg" id="loginError"></div>
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>البريد الإلكتروني الوظيفي</label>
+                    <input type="email" id="loginEmail" required placeholder="staff@court.gov.eg">
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="loginPassword" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn-submit" id="loginSubmitBtn">تسجيل الدخول</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="uploadModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h4><i class="fa-solid fa-file-pdf" style="color: #dc2626;"></i> إضافة رول جلسات جديد</h4>
+                <button class="close-btn" onclick="closeUploadModal()">&times;</button>
+            </div>
+            <form id="uploadForm" onsubmit="handleFileUpload(event)">
+                <div class="form-group">
+                    <label>عنوان رول الجلسة</label>
+                    <input type="text" id="rollTitle" required placeholder="مثال: رول جلسة الدائرة الثالثة مدني كلي">
+                </div>
+                <div class="form-group">
+                    <label>تصنيف الدائرة</label>
+                    <select id="rollCircuit" required>
+                        <option value="مدني كلي">مدني كلي</option>
+                        <option value="جنح مستأنف">جنح مستأنف</option>
+                        <option value="أسرة">أسرة</option>
+                        <option value="تجاري وعمال">تجاري وعمال</option>
+                        <option value="جزئي">جزئي</option>
+                    </select>
+                </div>
+                <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem;">
+                    <div>
+                        <label>تاريخ الجلسة</label>
+                        <input type="date" id="rollDate" required>
+                    </div>
+                    <div>
+                        <label>رقم القاعة / الدور</label>
+                        <input type="text" id="rollHall" required placeholder="مثال: قاعة 4 - الدور الثاني">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>ملف الرول (PDF فقط)</label>
+                    <div class="file-drop-area" onclick="document.getElementById('pdfFileInput').click()">
+                        <i class="fa-solid fa-file-arrow-up"></i>
+                        <p id="fileNameDisplay">اضغط هنا لاختيار ملف PDF من جهازك</p>
+                        <input type="file" id="pdfFileInput" accept="application/pdf" required style="display: none;" onchange="updateFileName(this)">
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit">نشر الرول على البوابة</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="viewerModal">
+        <div class="modal-box viewer-box">
+            <div class="modal-header"><!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محكمة غرب طنطا الابتدائية | بوابة رول الجلسات</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        :root {
             --primary-navy: #0f2942;
             --secondary-navy: #1b3b5c;
             --accent-gold: #c59b27;
@@ -431,8 +1404,6 @@
             padding: 2rem;
             box-shadow: 0 20px 40px rgba(0,0,0,0.25);
             animation: slideUp 0.3s ease;
-            max-height: 90vh;
-            overflow-y: auto;
         }
 
         .modal-box.viewer-box {
@@ -441,7 +1412,6 @@
             display: flex;
             flex-direction: column;
             padding: 1.5rem;
-            overflow: hidden;
         }
 
         .modal-box.logs-box {
@@ -450,7 +1420,6 @@
             display: flex;
             flex-direction: column;
             padding: 1.5rem;
-            overflow: hidden;
         }
 
         .logs-table-wrap {
@@ -518,77 +1487,6 @@
             cursor: pointer;
         }
 
-        .source-switch {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.5rem;
-            background: #f1f5f9;
-            padding: 0.3rem;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-            margin-bottom: 1rem;
-        }
-
-        .source-tab-btn {
-            padding: 0.55rem 0.7rem;
-            border: none;
-            border-radius: 6px;
-            background: transparent;
-            color: var(--text-muted);
-            font-weight: 700;
-            font-size: 0.84rem;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.4rem;
-            transition: all 0.2s ease;
-        }
-
-        .source-tab-btn.active {
-            background: var(--primary-navy);
-            color: var(--white);
-        }
-
-        .existing-file-box {
-            background: #f8fafc;
-            border: 1.5px solid var(--border-color);
-            border-radius: 8px;
-            padding: 0.9rem;
-        }
-
-        .existing-file-toolbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 0.5rem;
-            margin-bottom: 0.55rem;
-        }
-
-        .btn-refresh-storage {
-            background: var(--white);
-            border: 1px solid var(--border-color);
-            color: var(--primary-navy);
-            padding: 0.3rem 0.65rem;
-            border-radius: 6px;
-            font-size: 0.78rem;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.35rem;
-        }
-
-        .btn-refresh-storage:hover {
-            border-color: var(--accent-gold);
-        }
-
-        .storage-hint {
-            font-size: 0.78rem;
-            color: var(--text-muted);
-            margin-top: 0.45rem;
-        }
-
         .form-group {
             margin-bottom: 1.1rem;
         }
@@ -642,13 +1540,8 @@
             margin-top: 0.5rem;
         }
 
-        .btn-submit:hover:not(:disabled) {
+        .btn-submit:hover {
             background: var(--secondary-navy);
-        }
-
-        .btn-submit:disabled {
-            opacity: 0.65;
-            cursor: not-allowed;
         }
 
         .error-msg {
@@ -684,9 +1577,6 @@
             }
             .hero h2 {
                 font-size: 1.5rem;
-            }
-            .source-switch {
-                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -824,19 +1714,7 @@
                         <input type="text" id="rollHall" required placeholder="مثال: قاعة 4 - الدور الثاني">
                     </div>
                 </div>
-
-                <div class="source-switch" role="tablist" aria-label="مصدر ملف الرول">
-                    <button type="button" class="source-tab-btn active" id="tabNewFile" onclick="setUploadSourceMode('new')">
-                        <i class="fa-solid fa-file-arrow-up"></i>
-                        رفع ملف PDF جديد
-                    </button>
-                    <button type="button" class="source-tab-btn" id="tabExistingFile" onclick="setUploadSourceMode('existing')">
-                        <i class="fa-solid fa-link"></i>
-                        ربط ملف موجود في court-rolls
-                    </button>
-                </div>
-
-                <div class="form-group" id="newFileSection">
+                <div class="form-group">
                     <label>ملف الرول (PDF فقط)</label>
                     <div class="file-drop-area" onclick="document.getElementById('pdfFileInput').click()">
                         <i class="fa-solid fa-file-arrow-up"></i>
@@ -844,22 +1722,7 @@
                         <input type="file" id="pdfFileInput" accept="application/pdf" required style="display: none;" onchange="updateFileName(this)">
                     </div>
                 </div>
-
-                <div class="form-group existing-file-box" id="existingFileSection" style="display: none;">
-                    <div class="existing-file-toolbar">
-                        <label style="margin-bottom: 0;">اختر ملفاً مرفوعاً مسبقاً في court-rolls</label>
-                        <button type="button" class="btn-refresh-storage" onclick="loadExistingStorageFiles()">
-                            <i class="fa-solid fa-rotate"></i>
-                            تحديث القائمة
-                        </button>
-                    </div>
-                    <select id="existingStorageFileSelect">
-                        <option value="">-- جاري تحميل الملفات... --</option>
-                    </select>
-                    <p class="storage-hint" id="storageFilesStatus">يتم البحث داخل حاوية court-rolls (والمجلد الفرعي sessions).</p>
-                </div>
-
-                <button type="submit" class="btn-submit" id="uploadSubmitBtn">نشر الرول على البوابة</button>
+                <button type="submit" class="btn-submit">نشر الرول على البوابة</button>
             </form>
         </div>
     </div>
@@ -910,8 +1773,6 @@
         let supabaseClient = null;
         let rollsData = [];
         let currentUser = null;
-        let uploadSourceMode = "new";
-        let existingStorageFiles = [];
 
         function isSupabaseConfigured() {
             return (
@@ -924,13 +1785,6 @@
 
         if (isSupabaseConfigured()) {
             supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        }
-
-        function formatFileSize(bytes) {
-            if (typeof bytes !== "number" || Number.isNaN(bytes) || bytes <= 0) return "";
-            if (bytes < 1024) return `${bytes} B`;
-            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-            return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
         }
 
         async function recordActivityLog(actionType, details, actorEmail = null) {
@@ -1118,9 +1972,6 @@
             const confirmed = confirm("هل أنت متأكد من حذف هذا الرول نهائياً؟ لا يمكن التراجع عن هذا الإجراء.");
             if (!confirmed) return;
 
-            const targetRoll = rollsData.find(r => String(r.id) === String(rollId));
-            const rollTitleForLog = targetRoll?.title || String(rollId);
-
             const originalHtml = btnElement ? btnElement.innerHTML : "";
             if (btnElement) {
                 btnElement.disabled = true;
@@ -1146,11 +1997,6 @@
 
                 if (dbError) throw dbError;
 
-                await recordActivityLog(
-                    "حذف رول",
-                    `تم حذف رول "${rollTitleForLog}"${storagePath ? ` (${storagePath})` : ""}`
-                );
-
                 await loadRollsFromCloud();
                 alert("تم حذف الرول بنجاح.");
             } catch (err) {
@@ -1162,20 +2008,6 @@
             }
         }
 
-        function sortRollsNewestFirst(list) {
-            return [...list].sort((a, b) => {
-                const dateA = a.date ? new Date(a.date).getTime() : 0;
-                const dateB = b.date ? new Date(b.date).getTime() : 0;
-                if (dateB !== dateA) return dateB - dateA;
-
-                const createdA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-                const createdB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-                if (createdB !== createdA) return createdB - createdA;
-
-                return String(b.id ?? "").localeCompare(String(a.id ?? ""), "ar", { numeric: true });
-            });
-        }
-
         async function loadRollsFromCloud() {
             if (!supabaseClient) {
                 renderRolls([]);
@@ -1185,8 +2017,7 @@
             const { data, error } = await supabaseClient
                 .from("rolls")
                 .select("*")
-                .order("session_date", { ascending: false })
-                .order("created_at", { ascending: false });
+                .order("session_date", { ascending: false });
 
             if (error) {
                 console.error("خطأ في جلب الرولات:", error.message);
@@ -1194,18 +2025,15 @@
                 return;
             }
 
-            rollsData = sortRollsNewestFirst(
-                (data || []).map(item => ({
-                    id: item.id,
-                    title: item.title,
-                    circuit: item.circuit,
-                    date: item.session_date,
-                    createdAt: item.created_at,
-                    hall: item.hall,
-                    fileUrl: item.file_url,
-                    fileName: item.file_name
-                }))
-            );
+            rollsData = data.map(item => ({
+                id: item.id,
+                title: item.title,
+                circuit: item.circuit,
+                date: item.session_date,
+                hall: item.hall,
+                fileUrl: item.file_url,
+                fileName: item.file_name
+            }));
 
             renderRolls(rollsData);
         }
@@ -1293,124 +2121,14 @@
             const circuitValue = document.getElementById("circuitFilter").value;
             const dateValue = document.getElementById("dateFilter").value;
 
-            const filtered = sortRollsNewestFirst(
-                rollsData.filter(roll => {
-                    const matchesText = roll.title.toLowerCase().includes(searchText) || roll.hall.toLowerCase().includes(searchText);
-                    const matchesCircuit = circuitValue === "all" || roll.circuit === circuitValue;
-                    const matchesDate = !dateValue || roll.date === dateValue;
-                    return matchesText && matchesCircuit && matchesDate;
-                })
-            );
+            const filtered = rollsData.filter(roll => {
+                const matchesText = roll.title.toLowerCase().includes(searchText) || roll.hall.toLowerCase().includes(searchText);
+                const matchesCircuit = circuitValue === "all" || roll.circuit === circuitValue;
+                const matchesDate = !dateValue || roll.date === dateValue;
+                return matchesText && matchesCircuit && matchesDate;
+            });
 
             renderRolls(filtered);
-        }
-
-        function setUploadSourceMode(mode) {
-            uploadSourceMode = mode === "existing" ? "existing" : "new";
-            const tabNew = document.getElementById("tabNewFile");
-            const tabExisting = document.getElementById("tabExistingFile");
-            const newSection = document.getElementById("newFileSection");
-            const existingSection = document.getElementById("existingFileSection");
-            const fileInput = document.getElementById("pdfFileInput");
-            const existingSelect = document.getElementById("existingStorageFileSelect");
-            const submitBtn = document.getElementById("uploadSubmitBtn");
-
-            if (uploadSourceMode === "existing") {
-                tabNew.classList.remove("active");
-                tabExisting.classList.add("active");
-                newSection.style.display = "none";
-                existingSection.style.display = "block";
-                fileInput.required = false;
-                existingSelect.required = true;
-                submitBtn.textContent = "ربط الملف ونشر الرول على البوابة";
-                if (existingStorageFiles.length === 0) {
-                    loadExistingStorageFiles();
-                }
-            } else {
-                tabExisting.classList.remove("active");
-                tabNew.classList.add("active");
-                existingSection.style.display = "none";
-                newSection.style.display = "block";
-                existingSelect.required = false;
-                fileInput.required = true;
-                submitBtn.textContent = "نشر الرول على البوابة";
-            }
-        }
-
-        async function loadExistingStorageFiles() {
-            const selectEl = document.getElementById("existingStorageFileSelect");
-            const statusEl = document.getElementById("storageFilesStatus");
-
-            if (!supabaseClient) {
-                selectEl.innerHTML = '<option value="">-- يرجى ضبط إعدادات Supabase أولاً --</option>';
-                return;
-            }
-
-            selectEl.disabled = true;
-            selectEl.innerHTML = '<option value="">-- جاري تحميل الملفات من court-rolls... --</option>';
-            statusEl.textContent = "جاري قراءة ملفات التخزين...";
-
-            try {
-                const folders = ["", "sessions"];
-                const collected = [];
-
-                for (const folder of folders) {
-                    const { data, error } = await supabaseClient.storage
-                        .from("court-rolls")
-                        .list(folder, {
-                            limit: 100,
-                            offset: 0,
-                            sortBy: { column: "name", order: "desc" }
-                        });
-
-                    if (error) {
-                        console.warn(`تعذر قراءة المسار (${folder || "root"}):`, error.message);
-                        continue;
-                    }
-
-                    for (const entry of data || []) {
-                        if (!entry || !entry.name || entry.name.endsWith("/") || entry.id === null) continue;
-                        const path = folder ? `${folder}/${entry.name}` : entry.name;
-                        const { data: urlData } = supabaseClient.storage
-                            .from("court-rolls")
-                            .getPublicUrl(path);
-
-                        collected.push({
-                            name: entry.name,
-                            path,
-                            url: urlData.publicUrl,
-                            size: entry.metadata && typeof entry.metadata.size === "number" ? entry.metadata.size : null
-                        });
-                    }
-                }
-
-                existingStorageFiles = collected;
-                selectEl.innerHTML = "";
-
-                if (collected.length === 0) {
-                    selectEl.innerHTML = '<option value="">-- لا توجد ملفات متاحة في court-rolls --</option>';
-                    statusEl.textContent = "لم يتم العثور على ملفات في court-rolls أو مجلد sessions.";
-                } else {
-                    const defaultOpt = document.createElement("option");
-                    defaultOpt.value = "";
-                    defaultOpt.textContent = `-- اختر ملفاً (${collected.length} ملف متاح) --`;
-                    selectEl.appendChild(defaultOpt);
-
-                    collected.forEach((f, idx) => {
-                        const opt = document.createElement("option");
-                        opt.value = String(idx);
-                        const sizeText = formatFileSize(f.size);
-                        opt.textContent = sizeText ? `${f.path} (${sizeText})` : f.path;
-                        selectEl.appendChild(opt);
-                    });
-                    statusEl.textContent = `تم العثور على ${collected.length} ملف في court-rolls.`;
-                }
-            } catch (err) {
-                selectEl.innerHTML = '<option value="">-- تعذر تحميل الملفات --</option>';
-                statusEl.textContent = "حدث خطأ أثناء قراءة ملفات التخزين: " + (err.message || err);
-            } finally {
-                selectEl.disabled = false;
-            }
         }
 
         function openUploadModal() {
@@ -1418,7 +2136,6 @@
                 openLoginModal();
                 return;
             }
-            setUploadSourceMode("new");
             document.getElementById("uploadModal").classList.add("active");
         }
 
@@ -1426,7 +2143,6 @@
             document.getElementById("uploadModal").classList.remove("active");
             document.getElementById("uploadForm").reset();
             document.getElementById("fileNameDisplay").textContent = "اضغط هنا لاختيار ملف PDF من جهازك";
-            setUploadSourceMode("new");
         }
 
         function updateFileName(input) {
@@ -1448,60 +2164,38 @@
                 return;
             }
 
-            const submitBtn = document.getElementById("uploadSubmitBtn");
+            const fileInput = document.getElementById("pdfFileInput");
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            const submitBtn = e.target.querySelector(".btn-submit");
             submitBtn.disabled = true;
-            submitBtn.textContent = uploadSourceMode === "existing" ? "جاري الربط والحفظ..." : "جاري الرفع والحفظ...";
+            submitBtn.textContent = "جاري الرفع والحفظ...";
 
             try {
-                let fileUrl = "";
-                let fileName = "";
-                let sourceLabel = "ملف جديد";
+                const safeFileName = `${Date.now()}_${file.name.replace(/\s+/g, "_")}`;
+                const filePath = `sessions/${safeFileName}`;
 
-                if (uploadSourceMode === "existing") {
-                    const selectedIdx = document.getElementById("existingStorageFileSelect").value;
-                    const chosenFile = existingStorageFiles[Number(selectedIdx)];
-                    if (!chosenFile) {
-                        throw new Error("يرجى اختيار ملف موجود من القائمة أولاً.");
-                    }
-                    fileUrl = chosenFile.url;
-                    fileName = chosenFile.name;
-                    sourceLabel = `ربط ملف موجود (${chosenFile.path})`;
-                } else {
-                    const fileInput = document.getElementById("pdfFileInput");
-                    const file = fileInput.files[0];
-                    if (!file) {
-                        throw new Error("يرجى اختيار ملف PDF أولاً.");
-                    }
+                const { error: uploadError } = await supabaseClient.storage
+                    .from("court-rolls")
+                    .upload(filePath, file, {
+                        contentType: "application/pdf",
+                        upsert: false
+                    });
 
-                    const safeFileName = `${Date.now()}_${file.name.replace(/\s+/g, "_")}`;
-                    const filePath = `sessions/${safeFileName}`;
+                if (uploadError) throw uploadError;
 
-                    const { error: uploadError } = await supabaseClient.storage
-                        .from("court-rolls")
-                        .upload(filePath, file, {
-                            contentType: "application/pdf",
-                            upsert: false
-                        });
+                const { data: urlData } = supabaseClient.storage
+                    .from("court-rolls")
+                    .getPublicUrl(filePath);
 
-                    if (uploadError) throw uploadError;
-
-                    const { data: urlData } = supabaseClient.storage
-                        .from("court-rolls")
-                        .getPublicUrl(filePath);
-
-                    fileUrl = urlData.publicUrl;
-                    fileName = file.name;
-                    sourceLabel = `رفع ملف جديد (${filePath})`;
-                }
-
-                const rollTitle = document.getElementById("rollTitle").value;
                 const newRow = {
-                    title: rollTitle,
+                    title: document.getElementById("rollTitle").value,
                     circuit: document.getElementById("rollCircuit").value,
                     session_date: document.getElementById("rollDate").value,
                     hall: document.getElementById("rollHall").value,
-                    file_url: fileUrl,
-                    file_name: fileName
+                    file_url: urlData.publicUrl,
+                    file_name: file.name
                 };
 
                 const { error: insertError } = await supabaseClient
@@ -1510,18 +2204,13 @@
 
                 if (insertError) throw insertError;
 
-                await recordActivityLog(
-                    "إضافة رول",
-                    `تم نشر رول "${rollTitle}" عبر ${sourceLabel}`
-                );
-
                 await loadRollsFromCloud();
                 closeUploadModal();
             } catch (err) {
                 alert("حدث خطأ أثناء رفع الرول: " + err.message);
             } finally {
                 submitBtn.disabled = false;
-                submitBtn.textContent = uploadSourceMode === "existing" ? "ربط الملف ونشر الرول على البوابة" : "نشر الرول على البوابة";
+                submitBtn.textContent = "نشر الرول على البوابة";
             }
         }
 
