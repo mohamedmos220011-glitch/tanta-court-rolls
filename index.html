@@ -1551,7 +1551,7 @@
                     const { error: uploadError } = await supabaseClient.storage
                         .from("court-rolls")
                         .upload(newFilePath, newFile, {
-                            contentType: "application/pdf",
+                            contentType: "application/pdf", cacheControl: "604800",
                             upsert: false
                         });
 
@@ -1933,7 +1933,7 @@
                 const { error: uploadError } = await supabaseClient.storage
                     .from("court-rolls")
                     .upload(filePath, file, {
-                        contentType: "application/pdf",
+                        contentType: "application/pdf", cacheControl: "604800",
                         upsert: false
                     });
 
